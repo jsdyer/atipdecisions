@@ -9,8 +9,14 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
  threading.Thread(target=server.serve_forever,daemon=True).start()
  with sync_playwright() as p:
   browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-  page.goto(f'http://127.0.0.1:{server.server_address[1]}/');page.locator('#rows tr').first.wait_for(timeout=60000)
-  page.locator('#query').fill('zzzz_no_such_record_5938');assert page.locator('#rows tr').count()==0;assert page.locator('#empty').is_visible()
+  held=[]
+  page.route('**/data/current.json',lambda route:held.append(route))
+  page.goto(f'http://127.0.0.1:{server.server_address[1]}/',wait_until='domcontentloaded')
+  assert page.is_disabled('#previous') and page.is_disabled('#next')
+  page.fill('#query','zzzz_no_such_record_5938')
+  held[0].continue_()
+  page.locator('#empty').wait_for(timeout=60000)
+  assert page.locator('#rows tr').count()==0
   page.locator('#query').fill('');page.locator('#rows tr button').first.click();assert page.locator('#detail').is_visible()
   with page.expect_download() as download:page.locator('#export').click()
   assert download.value.suggested_filename.endswith('.csv')
