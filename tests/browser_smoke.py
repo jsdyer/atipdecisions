@@ -12,12 +12,20 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   held=[]
   page.route('**/data/current.json',lambda route:held.append(route))
   page.goto(f'http://127.0.0.1:{server.server_address[1]}/',wait_until='domcontentloaded')
+  latest=page.inner_text('#captured_at')
+  assert latest and 'UTC' in page.inner_text('#checked_at')
   assert page.is_disabled('#previous') and page.is_disabled('#next')
   page.fill('#query','zzzz_no_such_record_5938')
   held[0].continue_()
   page.locator('#empty').wait_for(timeout=60000)
   assert page.locator('#rows tr').count()==0
-  page.locator('#query').fill('');page.locator('#rows tr button').first.click();assert page.locator('#detail').is_visible()
+  page.get_by_role('button',name='Late responses').click()
+  assert page.input_value('#filter-issues')=='Delay / deemed refusal' and page.input_value('#query')==''
+  assert page.locator('#rows tr').count()>0
+  page.click('#clear')
+  assert page.input_value('#filter-issues')==''
+  page.locator('#rows tr button').first.click();assert page.locator('#detail').is_visible()
+  assert page.locator('#detail a').first.get_attribute('href').startswith('https://www.oic-ci.gc.ca/')
   with page.expect_download() as download:page.locator('#export').click()
   assert download.value.suggested_filename.endswith('.csv')
   page.fill('#query','zzzz_no_such_record_5938')
@@ -31,6 +39,7 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('#rows tr button').first.click()
   page.select_option('#snapshot',index=1)
   page.locator('#detail').wait_for(state='hidden')
+  assert page.inner_text('#captured_at')==latest and 'earlier' in page.inner_text('#status')
   assert page.input_value('#snapshot')==capture and not page.inner_text('#snapshot-note')
   page.locator('body').press('Control+Home');(ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True)

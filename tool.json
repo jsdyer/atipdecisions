@@ -1,13 +1,19 @@
 {
   "id": "atipdecisions",
   "title": "ATIP Decision Lens",
-  "description": "Read the published outcomes of access complaints. Compare institutions, issues and findings while keeping the original reports close.",
+  "description": "What happened when someone challenged a late reply or a refusal to release federal records? Search selected decisions by Canada’s Information Commissioner.",
   "category": "explorers",
   "tags": [
     "atipdecisions",
     "explorers",
     "public data",
-    "history"
+    "history",
+    "Access to Information",
+    "Information Commissioner",
+    "complaints",
+    "delays",
+    "refusals",
+    "exemptions"
   ],
   "icon": "history",
   "url": "/atipdecisions/",
@@ -16,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Published Information Commissioner decisions and final reports, with visible extraction coverage.",
+    "detail": "CoolCode checks the Information Commissioner’s selected federal reports weekly. It saves a new version when the records change.",
     "cadence": "Weekly"
   }
 }

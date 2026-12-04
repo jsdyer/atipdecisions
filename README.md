@@ -1,22 +1,24 @@
 # ATIP Decision Lens
 
-Read the published outcomes of access complaints. Compare institutions, issues and findings while keeping the original reports close.
+What happened when someone challenged a late reply or a refusal to release federal records? Search selected decisions by Canada’s Information Commissioner.
 
 Open https://coolcode.ca/atipdecisions/
 
 <!-- coolcode:guide -->
-Filter an institution and Act section, then open a decision for its published finding and original report. Listing/release dates are separate from decision dates. Published decisions are selected reports, not all complaints.
+Try Late responses, then choose a decision title to read the summary and open the original report. A listing date can differ from the decision date. Counts cover selected published reports.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
 
+The page displays the last change to the saved records and the latest successful check separately, even before JavaScript loads. Checks are scheduled for Tuesdays at 07:43 UTC. The version picker opens older copies of the same index. Its dates describe CoolCode’s collection history.
+
 Changing filters, pages or captures closes the selected decision. If a saved capture fails to load, the selector returns to the capture still on screen and its filtered CSV remains available.
 
-This index follows the Information Commissioner’s published decisions and final reports. These are selected publications, not the complete universe of complaints; institution counts cannot be treated as complaint rates or a performance league table.
+This index follows the Information Commissioner’s published decisions and final reports. These are selected publications. They cannot establish complaint rates or rank institutions. A report naming several institutions appears under each one. Unnamed institutions are excluded from the named count.
 
 Listing dates and verified decision dates are retained separately. Where the source does not provide a verified decision date, it remains unknown. Issues and findings reflect source labels or clearly identified text extraction.
 
-Search covers the saved title, institution, Act sections and summary. Original report links remain the authoritative context. Quarterly statistics are separately linked or tabulated; their different denominators must not be mixed with selected-decision counts.
+Search covers the saved title, institution, Act sections and summary. Original report links remain the authoritative context. The linked quarterly statistics describe a broader set of complaints.
 
 ## Collection and archive
 

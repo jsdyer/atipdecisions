@@ -15,3 +15,11 @@ class ArchiveTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp,patch.object(common,'ROOT',Path(tmp)):
    common.save([{'id':'1','v':1}],sources=[{'url':'https://example.org'}],coverage='test');files=list(Path(tmp).glob('archive/*/*'));before=files[0].read_bytes()
    common.save([{'id':'1','v':1}],sources=[{'url':'https://example.org'}],coverage='test');self.assertEqual(len(list(Path(tmp).glob('archive/*/*'))),1);self.assertEqual(files[0].read_bytes(),before)
+ def test_unchanged_records_keep_their_date_but_refresh_source_coverage(self):
+  with tempfile.TemporaryDirectory() as tmp,patch.object(common,'ROOT',Path(tmp)),patch.object(common,'now',side_effect=['2026-11-24T00:00:00Z','2026-12-02T00:00:00Z']):
+   for n in (2,1):
+    common.save([dict(id='1')],sources=[dict(url='https://example.org')],coverage=str(n),extra=dict(source_reported_count=n))
+   data=json.loads((Path(tmp)/'data/current.json').read_text())
+   self.assertEqual(data['captured_at'],'2026-11-24T00:00:00Z')
+   self.assertEqual(data['checked_at'],'2026-12-02T00:00:00Z')
+   self.assertEqual((data['coverage'],data['source_reported_count']),('1',1))

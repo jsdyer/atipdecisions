@@ -1,20 +1,20 @@
 export default {
   "title": "ATIP Decision Lens",
-  "intro": "Read the published outcomes of access complaints. Compare institutions, issues and findings while keeping the original reports close.",
-  "eyebrow": "ACCESS TO INFORMATION / PUBLISHED DECISIONS",
+  "intro": "What happened when someone challenged a late reply or a refusal to release federal records? Search selected decisions by Canada’s Information Commissioner.",
+  "eyebrow": "ACCESS TO INFORMATION AND PRIVACY (ATIP) / FEDERAL ACCESS DECISIONS",
   "accent": "#45667d",
   "tint": "#e3edf4",
   "method": [
-    "This index follows the Information Commissioner’s published decisions and final reports. These are selected publications, not the complete universe of complaints; institution counts cannot be treated as complaint rates or a performance league table.",
-    "Listing dates and verified decision dates are retained separately. Where the source does not provide a verified decision date, it remains unknown. Issues and findings reflect source labels or clearly identified text extraction.",
-    "Search covers the saved title, institution, Act sections and summary. Original report links remain the authoritative context. Quarterly statistics are separately linked or tabulated; their different denominators must not be mixed with selected-decision counts."
+    "ATIP stands for Access to Information and Privacy. This index covers selected federal access decisions. To find summaries of completed requests, use ATIP Records Explorer below. The Commissioner publishes only some reports, so counts cannot measure a department’s complaint rate.",
+    "The listing date comes from the public index. A decision date appears only when the final report index supplies a matching date. CoolCode uses keywords to suggest issues and looks for specific finding phrases in summaries. An unclassified summary can still have a clear ruling in the original report.",
+    "Search covers the saved title, institution, Act sections and summary. The linked quarterly statistics describe a broader set of complaints."
   ],
   "id": "atipdecisions",
-  "explorer-title": "Follow the record.",
+  "explorer-title": "Find a decision",
   "cadence": "Weekly automated collection. Source dates and capture dates are shown separately.",
   "facets": [
     {
-      "key": "institution",
+      "key": "institutions",
       "label": "Institution"
     },
     {
@@ -27,7 +27,7 @@ export default {
     },
     {
       "key": "outcome",
-      "label": "Published finding"
+      "label": "Finding in summary"
     }
   ],
   "columns": [

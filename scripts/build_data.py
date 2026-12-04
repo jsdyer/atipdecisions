@@ -1,4 +1,5 @@
 import json,shutil
+from datetime import datetime, timezone
 from common import validate
 from xml.sax.saxutils import escape
 
@@ -6,6 +7,14 @@ def assemble(root,stage):
     current=validate(json.loads((root/'data/current.json').read_text()))
     history=json.loads((root/'data/history.json').read_text())
     if not history:raise ValueError('Missing archive provenance')
+    def date_tag(key, include_time=False):
+        stamp=datetime.fromisoformat(current[key].replace('Z','+00:00')).astimezone(timezone.utc)
+        label=stamp.strftime('%B %d, %Y').replace(' 0',' ')
+        if include_time: label+=stamp.strftime(' at %H:%M UTC')
+        return f'<time data-coolcode-data-date id="{key}" datetime="{stamp.isoformat()}">{label}</time>'
+    dates=f'<strong>{date_tag("captured_at")}</strong>Latest saved version.<br>Last checked {date_tag("checked_at",True)}.'
+    index=stage/'index.html'
+    index.write_text(index.read_text().replace('<!-- DATA_DATES -->',dates))
     shutil.copytree(root/'data',stage/'data')
     shutil.copytree(root/'archive',stage/'archive')
     tool=json.loads((root/'tool.json').read_text());url='https://coolcode.ca/'+tool['id']+'/'

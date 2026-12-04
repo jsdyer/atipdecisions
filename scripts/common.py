@@ -38,7 +38,7 @@ def save(records,*,sources,coverage,warnings=None,extra=None):
     encoded=json.dumps(records,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode();digest=sha(encoded)
     history=json.loads((folder/'history.json').read_text()) if (folder/'history.json').exists() else []
     if old.get('records_sha256')==digest:
-        old['checked_at']=stamp;old['sources']=sources;old['warnings']=warnings or []
+        old.update(checked_at=stamp, sources=sources, warnings=warnings or [], coverage=coverage, **(extra or {}))
         payload=old
     else:
         payload['records_sha256']=digest;payload['changes']=changes(old['records'],records)
