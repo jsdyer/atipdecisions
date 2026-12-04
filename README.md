@@ -10,6 +10,8 @@ Filter an institution and Act section, then open a decision for its published fi
 
 ## Sources and interpretation
 
+Changing filters, pages or captures closes the selected decision. If a saved capture fails to load, the selector returns to the capture still on screen and its filtered CSV remains available.
+
 This index follows the Information Commissioner’s published decisions and final reports. These are selected publications, not the complete universe of complaints; institution counts cannot be treated as complaint rates or a performance league table.
 
 Listing dates and verified decision dates are retained separately. Where the source does not provide a verified decision date, it remains unknown. Issues and findings reflect source labels or clearly identified text extraction.
