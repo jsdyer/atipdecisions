@@ -49,6 +49,8 @@ def decision_source(href):
 def parse_oic(raw):
  doc=tree(raw);records=[]
  for a in doc.xpath('//article[contains(concat(" ",normalize-space(@class)," ")," decisions ")]'):
+  if not re.fullmatch(r"[1-9][0-9]*", a.get("data-history-node-id") or ""):
+   raise ValueError("Missing or invalid public decision node ID")
   headings=a.xpath('.//h3[contains(@class,"decision-title")]')
   if len(headings)!=1 or not text(headings[0]):
    raise ValueError('Missing or ambiguous decision title')

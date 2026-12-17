@@ -30,6 +30,14 @@ The filtered CSV puts direct links in **Original report** and searches in **Offi
 
 The source uses `href="#"` for some titles. The raw JSON preserves `https://www.oic-ci.gc.ca` as the origin for those listings. It cannot identify a document. Deriving search links at display time keeps stored record checksums and history stable. Use the source node ID to count distinct listings. A listing can appear on multiple result pages, so a difference from the source total alone cannot establish that a decision is missing.
 
+### Checking crowded publication dates
+
+Several decisions can share a date. The Commissioner’s site sometimes repeats a listing across page boundaries in both sort orders. On July 11, 2024, that hid [2024 OIC 39](https://www.oic-ci.gc.ca/en/decisions/final-reports/crown-indigenous-relations-and-northern-affairs-canada-re-2024-oic-39) from the ordinary browse results. It is listed in the [final reports index](https://www.oic-ci.gc.ca/en/decisions/final-reports) and the [filtered decision results](https://www.oic-ci.gc.ca/en/decisions?year=2024&search_api_fulltext=39). The listing ID and the linked report page ID can differ.
+
+The collector counts positions per publication date and checks distinct listing IDs. It reads the affected pages in the opposite order. For unresolved dates it tries up to eight official searches for missing final reports using the report year and number. It accepts only a matching report URL on an affected date with an unambiguous public listing ID. The final report date is kept separate from the listing date.
+
+A remaining gap, conflicting copies of a listing or the disappearance of an earlier listing ID blocks publication even when the total is unchanged. Inspect the official listing and the previous capture before accepting any removal. Older snapshots keep their original coverage notes.
+
 The default build needs no network. Failed source validation does not replace the published dataset. Optional `HEALTHCHECKS_PING_URL` sends start/success/failure pings for collection runs; no accuracy email is implied.
 
 ```sh
