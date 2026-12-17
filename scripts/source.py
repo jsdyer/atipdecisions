@@ -35,12 +35,27 @@ def outcome(summary):
  found=[label for label,pattern in patterns if re.search(pattern,summary,re.I)]
  return '; '.join(found) if found else 'Not classified from summary'
 
+def decision_source(href):
+ """Keep the archived origin marker for titles that only expand in place."""
+ href=(href or '').strip()
+ if not href or href.startswith('#'):
+  return OIC
+ url=urljoin(OIC+'/en/decisions',href)
+ parts=urlsplit(url)
+ if parts.scheme!='https' or parts.netloc!='www.oic-ci.gc.ca':
+  raise ValueError('Review unexpected decision source before publishing')
+ return url
+
 def parse_oic(raw):
  doc=tree(raw);records=[]
  for a in doc.xpath('//article[contains(concat(" ",normalize-space(@class)," ")," decisions ")]'):
-  links=a.xpath('.//h3[contains(@class,"decision-title")]/a');
-  if not links:continue
-  link=links[0];title=text(link);date_el=a.xpath('.//*[contains(@class,"decision-date-day")]')
+  headings=a.xpath('.//h3[contains(@class,"decision-title")]')
+  if len(headings)!=1 or not text(headings[0]):
+   raise ValueError('Missing or ambiguous decision title')
+  links=headings[0].xpath('./a')
+  title=text(links[0] if links else headings[0])
+  source_url=decision_source(links[0].get('href') if links else None)
+  date_el=a.xpath('.//*[contains(@class,"decision-date-day")]')
   ds=text(date_el[0]);listing_date=dt.datetime.strptime(ds,'%b %d %Y').date().isoformat()
   summary=' '.join(field(a,'body'));sections=field(a,'field-section-of-the-act');types=field(a,'field-decision-type');institutions=field(a,'field-institution')
   issues=[];lower=summary.lower()
@@ -50,7 +65,7 @@ def parse_oic(raw):
   if any(t in lower for t in ('improperly withheld','exemption','refused to disclose')):issues.append('Withholding / exemptions')
   if 'declining to act on a request' in ' '.join(types).lower():issues.append('Permission to decline to act')
   if not issues:issues=['Other / review source']
-  records.append({'id':'oic-'+a.get('data-history-node-id'),'title':title,'date':listing_date,'date_basis':'listing date','listing_date':listing_date,'decision_date':None,'institution':'; '.join(x for x in institutions if x!='-') or 'Not named','institutions':[x for x in institutions if x!='-'],'sections':sections,'decision_types':types,'issues':issues,'issue_basis':'Summary keyword tags; review source','outcome':outcome(summary),'summary':summary,'source_url':urljoin(OIC,link.get('href'))})
+  records.append({'id':'oic-'+a.get('data-history-node-id'),'title':title,'date':listing_date,'date_basis':'listing date','listing_date':listing_date,'decision_date':None,'institution':'; '.join(x for x in institutions if x!='-') or 'Not named','institutions':[x for x in institutions if x!='-'],'sections':sections,'decision_types':types,'issues':issues,'issue_basis':'Summary keyword tags; review source','outcome':outcome(summary),'summary':summary,'source_url':source_url})
  links=doc.xpath('//a[@rel="last"]/@href');last=int(parse_qs(urlsplit(links[0]).query)['page'][0]) if links else 0
  count=re.search(r'(\d[\d,]*) decisions found',text(doc))
  return records,last,int(count.group(1).replace(',','')) if count else None

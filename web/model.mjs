@@ -1,4 +1,31 @@
-import {counts} from './shared.mjs';
+import {counts, csv} from './shared.mjs';
+
+const OIC = 'https://www.oic-ci.gc.ca';
+const decisions = OIC + '/en/decisions';
+
+// In every archived version, the Commissioner's href="#" was resolved to
+// the origin. Keep the immutable capture intact and interpret it at read time.
+export function decisionSource(row) {
+  let url;
+  try { url = new URL(row.source_url); } catch { /* No direct document. */ }
+  const path = url?.pathname.replace(/\/+$/, '');
+  if (url?.origin === OIC && !url.username && !url.password && path.startsWith('/en/')
+      && !['/en/decisions', '/en/decisions/final-reports', '/en/search-results'].includes(path)) {
+    return {document: url.href, listing: ''};
+  }
+  // Use only public source text, never a visitor's query or filter choices.
+  const title = row.title?.trim() || '';
+  const reference = title.match(/,\s*([a-z0-9]+(?:-[a-z0-9]+)+)$/i)?.[1];
+  const lookup = new URL(decisions);
+  if (title) lookup.searchParams.set('search_api_fulltext', reference || title);
+  return {document: '', listing: lookup.href};
+}
+
+export function decisionCSV(rows, columns) {
+  const records = rows.map(row => ({...row, ...decisionSource(row)}));
+  return csv(records, [...columns, {key:'summary', label:'Summary'},
+    {key:'document', label:'Original report'}, {key:'listing', label:'Official listing search'}]);
+}
 
 export function present(rows) { return rows; }
 
@@ -24,7 +51,7 @@ export function analyse(rows) {
     panels: [
       {title:'Most frequently named institutions',items:institutions,note:'Up to 12 names. A report can name several institutions. These counts cannot measure complaint rates.'},
       {type:'line',title:'Reports by listing year',items:year,note:'Listing years can differ from decision years.'},
-      {title:'Findings in the summaries',items:counts(rows,'outcome'),note:'Unclassified means CoolCode could not identify a finding from the wording. Open the report to check.'}
+      {title:'Findings in the summaries',items:counts(rows,'outcome'),note:'Unclassified means CoolCode could not identify a finding from the wording. Select a title to check the source.'}
     ]
   };
 }

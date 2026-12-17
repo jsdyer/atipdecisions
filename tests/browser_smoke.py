@@ -1,5 +1,5 @@
 from pathlib import Path
-import contextlib,http.server,socketserver,threading
+import contextlib,csv,http.server,socketserver,threading
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -28,6 +28,19 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   assert page.locator('#detail a').first.get_attribute('href').startswith('https://www.oic-ci.gc.ca/')
   with page.expect_download() as download:page.locator('#export').click()
   assert download.value.suggested_filename.endswith('.csv')
+  with download.value.path().open(encoding='utf-8',newline='') as stream:
+   exported=list(csv.DictReader(stream))
+  assert all(bool(r['Original report']) != bool(r['Official listing search']) for r in exported)
+  direct=next(r for r in exported if r['Original report'])
+  listing=next(r for r in exported if r['Official listing search'])
+  for row,label,key in [(listing,'Search the official decision index','Official listing search'),
+                        (direct,'Open the official document','Original report')]:
+   page.fill('#query',row['Published decision'])
+   page.get_by_role('button',name=row['Published decision'],exact=True).first.click()
+   anchor=page.locator('#detail a').first
+   assert label in anchor.inner_text() and anchor.get_attribute('href')==row[key]
+   assert row[key].startswith('https://www.oic-ci.gc.ca/en/')
+  assert '/en/decisions?search_api_fulltext=' in listing['Official listing search']
   page.fill('#query','zzzz_no_such_record_5938')
   assert page.locator('#detail').is_hidden()
   page.fill('#query','')
@@ -41,6 +54,14 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.locator('#detail').wait_for(state='hidden')
   assert page.inner_text('#captured_at')==latest and 'earlier' in page.inner_text('#status')
   assert page.input_value('#snapshot')==capture and not page.inner_text('#snapshot-note')
+  # Choose from the loaded archive, which may predate today's first listing.
+  with page.expect_download() as download:page.locator('#export').click()
+  with download.value.path().open(encoding='utf-8',newline='') as stream:
+   listing=next(r for r in csv.DictReader(stream) if r['Official listing search'])
+  page.fill('#query',listing['Published decision'])
+  page.get_by_role('button',name=listing['Published decision'],exact=True).first.click()
+  assert page.locator('#detail a').first.get_attribute('href')==listing['Official listing search']
+  page.click('#clear')
   page.locator('body').press('Control+Home');(ROOT/'browser-checks').mkdir(exist_ok=True);page.screenshot(path=str(ROOT/'browser-checks/desktop.png'),full_page=True)
   page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(ROOT/'browser-checks/mobile.png'),full_page=True)
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'Mobile viewport overflow'

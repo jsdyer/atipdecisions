@@ -1,6 +1,6 @@
-import config from './config.mjs?v=20261204';
-import {filterRows,counts,csv,textValue,format} from './shared.mjs';
-import {analyse,present,indexedRows} from './model.mjs?v=20261204';
+import config from './config.mjs?v=20261216';
+import {filterRows,counts,textValue,format} from './shared.mjs';
+import {analyse,present,indexedRows,decisionSource,decisionCSV} from './model.mjs?v=20261216';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const link=(label,url)=>{const a=el('a',label);if(/^https:\/\//.test(url)||/^\.\//.test(url))a.href=url;return a;};
 let current,data,history=[],visible=[],page=0,loadVersion=0;const size=40;const state={q:'',facets:{},min:'',max:'',days:'30'};
@@ -29,7 +29,12 @@ function detail(r){
  const heading=el('h3',r.title);
  heading.tabIndex=-1;
  box.hidden=false;
- box.replaceChildren(heading,link('Read the original report ↗',r.source_url),el('p',r.summary||'No summary available.'));
+ const source=decisionSource(r);
+ box.replaceChildren(heading);
+ if(source.document)box.append(link('Open the official document ↗',source.document));
+ else box.append(el('p','The Commissioner lists this decision without a direct report link. Match the title and listing date in the search results.'),
+                 link('Search the official decision index ↗',source.listing));
+ box.append(el('p',r.summary||'No summary available.'));
  const dl=el('dl');
  for(const [label,value] of [['Institution',r.institution],['Listing date',r.listing_date],['Decision date',r.decision_date],['Finding in summary',r.outcome],['Report type',r.decision_types],['Act sections',r.sections],['Issue tags',r.issues]]){
    dl.append(el('dt',label),el('dd',textValue(value)||'Not reported'));
@@ -81,13 +86,33 @@ function metadata(){
  $('raw-notes').replaceChildren(...(data.warnings||[]).map(w=>el('p',w)));
  $('notices').replaceChildren();
  if(data.source_reported_count!==data.records.length){
-  $('notices').append(el('p','Coverage gap. The Commissioner lists '+format(data.source_reported_count)+' entries. CoolCode could verify '+format(data.records.length)+' distinct reports. '));
+  $('notices').append(el('p','The Commissioner lists '+format(data.source_reported_count)+' entries. CoolCode found '+format(data.records.length)+' distinct listings. A listing can repeat across pages. '));
   $('notices').firstChild.append(link('Check the official index',data.sources[0].url));
  }
  for(const w of data.warnings||[]){
   if(!w.startsWith('Selected published reports are not the complete universe')&&!w.startsWith('The source reports '))$('notices').append(el('p',w));
  }
- $('sources').replaceChildren(...data.sources.map(s=>{const li=el('li');li.append(link(s.label||new URL(s.url).hostname,s.url));if(s.updated)li.append(el('small',' · source dated '+s.updated));return li;}));$('changes').replaceChildren();const c=data.changes;if(c){$('changes').append(el('h3',c.initial?'Baseline established':`${c.added} added · ${c.changed} changed · ${c.removed} absent from this capture`));if(!c.initial&&c.examples.length){const list=el('ul',undefined,'changes-list');for(const e of c.examples){const r=e.after||e.before;const item=el('li',e.kind+' · ');item.append(link(r.title,r.source_url));list.append(item);}$('changes').append(list);}}
+ $('sources').replaceChildren(...data.sources.map(s=>{
+  const li=el('li');
+  li.append(link(s.label||new URL(s.url).hostname,s.url));
+  if(s.updated)li.append(el('small',' · source dated '+s.updated));
+  return li;
+ }));
+ const changes=$('changes'), c=data.changes;
+ changes.replaceChildren();
+ if(!c)return;
+ changes.append(el('h3',c.initial?'Baseline established':`${c.added} added · ${c.changed} changed · ${c.removed} absent from this capture`));
+ if(c.initial||!c.examples.length)return;
+ const list=el('ul',undefined,'changes-list');
+ for(const e of c.examples){
+  const r=e.after||e.before;
+  const item=el('li',e.kind+' · ');
+  const source=decisionSource(r);
+  if(source.document)item.append(link(r.title,source.document));
+  else item.append(el('span',r.title+' · '),link('Search official listings',source.listing));
+  list.append(item);
+ }
+ changes.append(list);
 }
 for(const button of document.querySelectorAll('.examples button')){
  button.addEventListener('click',()=>{
@@ -99,5 +124,5 @@ for(const button of document.querySelectorAll('.examples button')){
  });
 }
 $('query').addEventListener('input',()=>{state.q=$('query').value;page=0;if(data)render();});$('previous').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('snapshot').addEventListener('change',reloadSelection);
-$('export').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([csv(visible,[...config.columns,{key:'summary',label:'Summary'},{key:'source_url',label:'Original report'}])],{type:'text/csv;charset=utf-8'}));const a=link('CSV',u);a.href=u;a.download=config.id+'-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+$('export').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([decisionCSV(visible,config.columns)],{type:'text/csv;charset=utf-8'}));const a=link('CSV',u);a.href=u;a.download=config.id+'-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
 try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=await expand(current);$('archive-count').textContent='Browse '+history.length+' saved version'+(history.length===1?'':'s');$('archive-date').textContent='CoolCode began keeping copies on '+history[0].captured_at.slice(0,10)+'.';for(const h of [...history].reverse().filter(h=>h.captured_at!==current.captured_at)){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};makeControls();metadata();render();}catch(e){$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}

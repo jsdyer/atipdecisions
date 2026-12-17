@@ -5,9 +5,9 @@ export default {
   "accent": "#45667d",
   "tint": "#e3edf4",
   "method": [
-    "ATIP stands for Access to Information and Privacy. This index covers selected federal access decisions. To find summaries of completed requests, use ATIP Records Explorer below. The Commissioner publishes only some reports, so counts cannot measure a department’s complaint rate.",
+    "ATIP stands for Access to Information and Privacy. This index covers selected federal access decisions. To find summaries of completed requests, use ATIP Records Explorer below. The Commissioner publishes only some reports, so counts cannot measure a department’s complaint rate. The linked quarterly statistics cover a broader set of complaints.",
     "The listing date comes from the public index. A decision date appears only when the final report index supplies a matching date. CoolCode uses keywords to suggest issues and looks for specific finding phrases in summaries. An unclassified summary can still have a clear ruling in the original report.",
-    "Search covers the saved title, institution, Act sections and summary. The linked quarterly statistics describe a broader set of complaints."
+    "Some listings have a summary without a direct report link. For those, the official search uses the published file number or title. The CSV separates these searches from document links."
   ],
   "id": "atipdecisions",
   "explorer-title": "Find a decision",

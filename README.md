@@ -5,7 +5,7 @@ What happened when someone challenged a late reply or a refusal to release feder
 Open https://coolcode.ca/atipdecisions/
 
 <!-- coolcode:guide -->
-Try Late responses, then choose a decision title to read the summary and open the original report. A listing date can differ from the decision date. Counts cover selected published reports.
+Try Late responses, then select a title to read the summary. Open the official document when available. For listings without a direct link, search the Commissioner’s index and match the title and listing date. A listing date can differ from the decision date.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation
@@ -18,13 +18,17 @@ This index follows the Information Commissioner’s published decisions and fina
 
 Listing dates and verified decision dates are retained separately. Where the source does not provide a verified decision date, it remains unknown. Issues and findings reflect source labels or clearly identified text extraction.
 
-Search covers the saved title, institution, Act sections and summary. Original report links remain the authoritative context. The linked quarterly statistics describe a broader set of complaints.
+Search covers the saved title, institution, Act sections and summary. The Commissioner’s index sometimes links only to a summary on the listing page. Follow the official search link for those entries. Multiple results may share part of a file number. The linked quarterly statistics describe a broader set of complaints.
 
 ## Collection and archive
 
 Schedule: **Weekly** (`43 7 * * 2`, UTC). GitHub schedules are best effort. Scheduled and manual runs collect, validate, commit dated snapshots and deploy. A first code push also collects if no saved dataset exists. Other code pushes rebuild the saved dataset offline.
 
 `data/current.json` contains the latest normalized source records and metadata. `archive/YYYY-MM/*.json.gz` retains distinct captured versions; `data/history.json` lists them. Identical data checks update the check time without manufacturing a change. An initial capture is labelled baseline. Archive data is tracked in Git and does not expire with Actions artifacts. The site has snapshot selection, filtering, source detail, CSV export and an RSS change feed.
+
+The filtered CSV puts direct links in **Original report** and searches in **Official listing search**. One of these two fields is blank on each row. Search links use the public file number or, if absent, the published title. The detail panel, change examples and export apply this rule to every saved version.
+
+The source uses `href="#"` for some titles. The raw JSON preserves `https://www.oic-ci.gc.ca` as the origin for those listings. It cannot identify a document. Deriving search links at display time keeps stored record checksums and history stable. Use the source node ID to count distinct listings. A listing can appear on multiple result pages, so a difference from the source total alone cannot establish that a decision is missing.
 
 The default build needs no network. Failed source validation does not replace the published dataset. Optional `HEALTHCHECKS_PING_URL` sends start/success/failure pings for collection runs; no accuracy email is implied.
 
