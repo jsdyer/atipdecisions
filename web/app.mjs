@@ -12,7 +12,12 @@ function setOptions(select,values,first){select.replaceChildren();if(first)selec
 function makeControls(){
  $('clear').disabled=false;
  for(const button of document.querySelectorAll('[data-issue]')){
-  button.disabled=!data.records.some(r=>r.issues.includes(button.dataset.issue));
+  const total=data.records.filter(r=>r.issues.includes(button.dataset.issue)).length;
+  button.disabled=!total;
+  if(!button.dataset.label)button.dataset.label=button.textContent;
+  button.setAttribute('aria-label',button.dataset.label);
+  button.replaceChildren(button.dataset.label,el('strong',format(total)));
+  button.title=total+' tagged reports in this version. Start a new search.';
  }
  $('facets').replaceChildren();for(const f of config.facets){const label=el('label',f.label),select=el('select');select.id='filter-'+f.key;setOptions(select,[...new Set(data.records.flatMap(r=>Array.isArray(r[f.key])?r[f.key]:[r[f.key]??'']))].filter(v=>v!=='').sort((a,b)=>String(a).localeCompare(String(b))),'Any '+f.label.toLowerCase());select.value=state.facets[f.key]||'';select.addEventListener('change',()=>{state.facets[f.key]=select.value;page=0;render();});label.append(select);$('facets').append(label);}
 }
@@ -30,7 +35,23 @@ function detail(r){
  heading.tabIndex=-1;
  box.hidden=false;
  const source=decisionSource(r);
- box.replaceChildren(heading);
+ const index=visible.indexOf(r);
+ const reader=el('div',undefined,'reader');
+ const move=(label,step)=>{
+   const control=el('button',label);
+   control.disabled=!visible[index+step];
+   control.addEventListener('click',()=>{
+     const to=index+step;
+     if(Math.floor(to/size)!==page){
+       page=Math.floor(to/size);
+       render();
+     }
+     detail(visible[to]);
+   });
+   return control;
+ };
+ reader.append(move('← Previous',-1),el('span',format(index+1)+' of '+format(visible.length)),move('Next →',1));
+ box.replaceChildren(reader,heading);
  if(source.document)box.append(link('Open the official document ↗',source.document));
  else box.append(el('p','The Commissioner lists this decision without a direct report link. Match the title and listing date in the search results.'),
                  link('Search the official decision index ↗',source.listing));
@@ -41,13 +62,25 @@ function detail(r){
  }
  const back=el('a','Back to matching reports');
  back.href='#reports';
+ back.addEventListener('click',event=>{
+   event.preventDefault();
+   box.hidden=true;
+   const row=$('rows').children[index%size];
+   row.querySelector('button').focus();
+   row.scrollIntoView({block:'center'});
+ });
  box.append(dl,back);
- heading.focus();
+ heading.focus({preventScroll:true});
+ box.scrollIntoView({block:'start'});
 }
 function render(){
  $('detail').hidden=true;
  const filtered=filterRows(data.records,state);visible=present?present(filtered,state,data):filtered;const output=analyse(filtered,state,data);$('metrics').replaceChildren(...output.metrics.map(m=>{const a=el('article',undefined,'metric');a.append(el('span',m.label),el('strong',format(m.value)),el('small',m.note||''));return a;}));$('analysis').replaceChildren(...output.panels.map(panel));
- $('results').textContent=`${visible.length.toLocaleString()} matching report${visible.length===1?'':'s'}`;$('head').replaceChildren();const tr=el('tr');for(const c of config.columns)tr.append(el('th',c.label));$('head').append(tr);$('rows').replaceChildren();page=Math.max(0,Math.min(page,Math.ceil(visible.length/size)-1));for(const r of visible.slice(page*size,(page+1)*size)){const row=el('tr');config.columns.forEach((c,i)=>{const td=el('td');if(i===0){const b=el('button',textValue(r[c.key]));b.addEventListener('click',()=>detail(r));td.append(b);}else td.textContent=c.money&&Number.isFinite(r[c.key])?'$'+format(r[c.key],2):c.percent&&Number.isFinite(r[c.key])?format(r[c.key],2)+'%':textValue(r[c.key]);row.append(td);});$('rows').append(row);}
+ $('read-first').disabled=!visible.length;
+ for(const button of document.querySelectorAll('[data-issue]')){
+   button.setAttribute('aria-pressed',String(button.dataset.issue===state.facets.issues));
+ }
+ $('results').textContent=`${visible.length.toLocaleString()} matching report${visible.length===1?'':'s'}`;$('head').replaceChildren();const tr=el('tr');for(const c of config.columns)tr.append(el('th',c.label));$('head').append(tr);$('rows').replaceChildren();page=Math.max(0,Math.min(page,Math.ceil(visible.length/size)-1));for(const r of visible.slice(page*size,(page+1)*size)){const row=el('tr');config.columns.forEach((c,i)=>{const td=el('td');td.dataset.label=c.label;if(i===0){const b=el('button',textValue(r[c.key]));b.addEventListener('click',()=>detail(r));td.append(b);}else td.textContent=c.money&&Number.isFinite(r[c.key])?'$'+format(r[c.key],2):c.percent&&Number.isFinite(r[c.key])?format(r[c.key],2)+'%':textValue(r[c.key]);row.append(td);});$('rows').append(row);}
  $('empty').hidden=Boolean(visible.length);$('previous').disabled=page===0;$('next').disabled=(page+1)*size>=visible.length;$('page').textContent=`Page ${page+1} of ${Math.max(1,Math.ceil(visible.length/size))}`;$('export').disabled=!visible.length;
 }
 async function loadJSON(path){const response=await fetch(path);if(!response.ok)throw new Error('Saved data unavailable');if(path.endsWith('.gz')){const stream=response.body.pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text());}return response.json();}
@@ -123,6 +156,12 @@ for(const button of document.querySelectorAll('.examples button')){
   render();
  });
 }
-$('query').addEventListener('input',()=>{state.q=$('query').value;page=0;if(data)render();});$('previous').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});$('snapshot').addEventListener('change',reloadSelection);
+$('read-first').addEventListener('click',()=>{
+ if(!visible.length)return;
+ page=0;
+ render();
+ detail(visible[0]);
+});
+$('query').addEventListener('input',()=>{state.q=$('query').value;page=0;if(data)render();});$('previous').addEventListener('click',()=>{page--;render();$('reports').focus();$('reports').scrollIntoView();});$('next').addEventListener('click',()=>{page++;render();$('reports').focus();$('reports').scrollIntoView();});$('snapshot').addEventListener('change',reloadSelection);
 $('export').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([decisionCSV(visible,config.columns)],{type:'text/csv;charset=utf-8'}));const a=link('CSV',u);a.href=u;a.download=config.id+'-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);});
 try{[current,history]=await Promise.all([loadJSON('./data/current.json'),loadJSON('./data/history.json')]);data=await expand(current);$('archive-count').textContent='Browse '+history.length+' saved version'+(history.length===1?'':'s');$('archive-date').textContent='CoolCode began keeping copies on '+history[0].captured_at.slice(0,10)+'.';for(const h of [...history].reverse().filter(h=>h.captured_at!==current.captured_at)){const o=el('option',`${h.captured_at.replace('T',' ').slice(0,16)} UTC · ${h.count.toLocaleString()} records`);o.value=h.file;$('snapshot').append(o);}for(const h of [...history].reverse().slice(0,16)){const li=el('li');li.append(el('strong',h.captured_at.slice(0,10)),el('span',h.initial?'First captured baseline':`${h.added} added · ${h.changed} changed · ${h.removed} removed`),el('small',`${h.count.toLocaleString()} records`),link('Download capture','./'+h.file));$('history').append(li);}state.facets={...(config.defaults||{})};makeControls();metadata();render();}catch(e){$('status').textContent='The saved dataset could not be loaded. Try reloading or open the repository archive.';console.error(e);}

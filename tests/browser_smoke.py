@@ -22,6 +22,13 @@ with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
   page.get_by_role('button',name='Late responses').click()
   assert page.input_value('#filter-issues')=='Delay / deemed refusal' and page.input_value('#query')==''
   assert page.locator('#rows tr').count()>0
+  page.click('#read-first')
+  first = page.inner_text('#detail h3')
+  assert page.is_disabled('.reader button:first-child')
+  page.click('.reader button:last-child')
+  assert page.inner_text('#detail h3') != first
+  page.click('#detail a:last-child')
+  assert page.locator('#rows button').nth(1).evaluate('(e)=>e===document.activeElement')
   page.click('#clear')
   assert page.input_value('#filter-issues')==''
   page.locator('#rows tr button').first.click();assert page.locator('#detail').is_visible()

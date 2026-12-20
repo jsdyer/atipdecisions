@@ -8,6 +8,8 @@ Open https://coolcode.ca/atipdecisions/
 Try Late responses, then select a title to read the summary. Open the official document when available. For listings without a direct link, search the Commissioner’s index and match the title and listing date. A listing date can differ from the decision date.
 <!-- /coolcode:guide -->
 
+Each issue shortcut starts a new search. Its count covers the whole selected version, and one report may carry several issue tags. **Read first match** opens a reader that steps across results pages. **Back to matching reports** returns to the same title in the table.
+
 ## Sources and interpretation
 
 The page displays the last change to the saved records and the latest successful check separately, even before JavaScript loads. Checks are scheduled for Tuesdays at 07:43 UTC. The version picker opens older copies of the same index. Its dates describe CoolCode’s collection history.

@@ -1,22 +1,42 @@
-<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian Access to Information Complaint Decisions · CoolCode</title><link rel="icon" type="image/svg+xml" href="./lens.svg"><meta name="theme-color" content="#592348"><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs?v=20261216"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/atipdecisions/">
+<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><title>Canadian Access to Information Complaint Decisions · CoolCode</title><link rel="icon" type="image/svg+xml" href="./lens.svg"><meta name="theme-color" content="#592348"><link rel="stylesheet" href="./style.css"><link rel="alternate" type="application/rss+xml" href="./feed.xml" title="Snapshot diary"><script type="module" src="./app.mjs?v=lens15"></script>{{VISIT_COUNTER}}<link rel="canonical" href="https://coolcode.ca/atipdecisions/">
 </head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#explorer">Skip to explorer</a><header><a class="brand" href="./">Decision Lens</a><nav><a href="https://coolcode.ca/">CoolCode</a><a href="#method">Sources &amp; method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
-<main><section class="hero"><div><p class="eyebrow" id="eyebrow">FEDERAL ACCESS DECISIONS</p><h1>{{TITLE}}</h1><p class="intro" id="intro">{{DESCRIPTION}}</p><p>Pick an issue, then select a title to read the summary and check the official source.</p></div>
+<main><section class="hero"><div class="intro-block"><p class="eyebrow" id="eyebrow">FEDERAL ACCESS DECISIONS</p><h1>{{TITLE}}</h1><p class="intro" id="intro">{{DESCRIPTION}}</p></div>
+ <svg viewBox="0 0 258 150" class="lens" aria-hidden="true" fill="none" stroke="#241535" stroke-width="2" stroke-linejoin="round">
+   <path d="M42 133H219" stroke-width="4"/>
+   <g transform="rotate(-8 100 68)">
+    <rect x="41" y="17" width="114" height="110" rx="3" fill="#ed955b"/>
+    <rect x="47" y="13" width="116" height="112" rx="3" fill="#ffdea5"/>
+    <path fill="#fffdfa" d="M54 9H145l24 24v90H54z"/><path fill="#ffc999" d="M145 9v24h24"/>
+    <path stroke="#534261" d="M67 44h86M67 51h75M67 58h82M67 90h85M67 97h77M67 104h70"/>
+    <path stroke-width="7" d="M67 29h49m-49 43h29m7 0h43"/>
+   </g>
+   <g transform="rotate(-6 164 70)">
+    <path fill="#fdac74" d="m181 94 10-10 41 40q5 8-6 13z"/>
+    <path fill="#4f3054" d="m195 108 12-12 31 30q4 9-10 13z"/>
+    <circle cx="161" cy="64" r="45" fill="#efae67"/>
+    <circle cx="161" cy="64" r="38" fill="#ffe7bb"/>
+    <path d="M142 58h38m-38 20h28" stroke="#89555d" stroke-width="3"/>
+    <path d="M135 68h52" stroke-width="8"/>
+    <path d="M134 52q8-17 28-18" stroke-width="6" stroke="#fff" stroke-linecap="round"/>
+   </g>
+ </svg></section>
+ <div class="desk">
 <aside class="receipt" aria-label="Latest data">
 <span>Last updated</span>
 <!-- DATA_DATES -->
 <p>Scheduled every Tuesday. CoolCode saves a new version only when the records change.</p>
-<a id="archive-count" href="#versions">Browse saved versions</a></aside></section>
+<a id="archive-count" href="#versions">Browse saved versions</a></aside>
 <div class="status"><p id="status" role="status">Loading saved public data…</p><p id="coverage"></p></div><div class="notice" id="notices"></div>
 <section id="explorer"><div class="section-head"><div><p class="eyebrow">SEARCH PUBLISHED REPORTS</p><h2 id="explorer-title">Find a decision</h2></div><button id="export" disabled>Download filtered CSV</button></div>
-<div class="examples" aria-label="Example filters" role="group">Try
+<div class="examples" aria-label="Start a new issue search" role="group">
 <button disabled data-issue="Delay / deemed refusal">Late responses</button>
 <button disabled data-issue="Withholding / exemptions">Withheld records</button>
 <button disabled data-issue="Permission to decline to act">Refusing a request</button>
 <button disabled id="clear">Clear filters</button></div>
 <div class="controls"><label>Search the saved records<input id="query" type="search" placeholder="Search names, dates or keywords" autocomplete="off"></label><label>Saved version<select id="snapshot"><option value="current">Latest version</option></select></label><div id="facets" class="facets"></div><div id="extra-controls" class="facets"></div></div>
-<p id="snapshot-note" role="status"></p><p id="results" aria-live="polite"></p><a href="#reports">Jump to the reports ↓</a>
-<section class="metrics" id="metrics" aria-label="Matching decisions"></section><div id="analysis" class="analysis"></div><div class="table-wrap" id="reports" tabindex="-1"><table><caption id="table-caption">Select a title for the summary and a link to the document or the official index.</caption><thead id="head"></thead><tbody id="rows"></tbody></table></div><p id="empty" hidden>No records match these filters. Clear the search or change a filter.</p><div class="pager"><button id="previous" disabled>Previous page</button><span id="page"></span><button id="next" disabled>Next page</button></div><section id="detail" class="detail" hidden aria-label="Selected source record"></section></section>
+<p id="snapshot-note" role="status"></p><p id="results" aria-live="polite"></p><a href="#reports">Jump to the reports ↓</a><button id="read-first" type="button" disabled>Read first match</button>
+<section class="metrics" id="metrics" aria-label="Matching decisions"></section><details class="stats"><summary>Explore the breakdown of matching reports</summary><div id="analysis" class="analysis"></div></details><div class="table-wrap" id="reports" tabindex="-1"><table><caption id="table-caption">Select a title for the summary and a link to the document or the official index.</caption><thead id="head"></thead><tbody id="rows"></tbody></table></div><p id="empty" hidden>No records match these filters. Clear the search or change a filter.</p><div class="pager"><button id="previous" disabled>Previous page</button><span id="page"></span><button id="next" disabled>Next page</button></div><section id="detail" class="detail" hidden aria-label="Selected source record"></section></section></div>
 <section class="history" id="versions"><p class="eyebrow">THE RECORD OVER TIME</p><h2>Saved versions</h2><p id="archive-date"></p><p>Each version contains the whole index as CoolCode saw it. An addition can be an older report that first appeared in our copy. An unchanged check advances the check date only.</p><a href="./data/history.json">Download the version index</a><ol id="history"></ol><a href="./feed.xml">Subscribe to the change feed</a><div id="changes"></div></section>
-<section id="method" class="method"><div><p class="eyebrow">READ THE METHOD</p><h2 id="method-title">What does a finding mean?</h2><div id="explanation"></div><details><summary>Collection notes for this version</summary><div id="raw-notes"></div></details></div><aside><h3>Sources &amp; collection</h3><ul id="sources"></ul><p id="cadence"></p><p>Filters and exports run in your browser. Official search links use the published file number or title. Your own search terms stay here. CoolCode records aggregate page opens without filter values.</p><a href="./data/current.json">Download current source data (JSON)</a></aside></section><section class="related"><h2>Keep investigating</h2><div id="related"></div></section></main>
+<section id="method" class="method"><div><p class="eyebrow">READ THE METHOD</p><h2 id="method-title">What does a finding mean?</h2><div id="explanation"></div><details><summary>Collection notes for this version</summary><div id="raw-notes"></div></details></div><aside><h3>Sources &amp; collection</h3><ul id="sources"></ul><p id="cadence"></p><p>Filters and exports run in your browser. Official search links use the published file number or title. Your own search terms stay here. CoolCode records aggregate page opens without filter values.</p><a href="./data/current.json">Download current source data (JSON)</a></aside><section class="related"><h2>Keep investigating</h2><div id="related"></div></section></main>
 <footer><span>An independent CoolCode project.</span>{{ISSUE_LINK}}<a href="{{SOURCE_URL}}">Repository &amp; setup</a></footer></body></html>
